@@ -66,12 +66,12 @@ Run the scripts in the exact numerical order within each database folder:
 1. **University Database (`university_db`)**:
    1. `database/university_db/01_create_database.sql` *(run while connected to `postgres`, NOT inside a transaction)*
    2. `database/university_db/02_create_tables.sql` *(run while connected to `university_db`)*
-   3. `database/university_db/03_seed_data.sql` *(run while connected to `university_db`)*
+   3. `data/university_db_mock.sql` *(optional mock data; run while connected to `university_db`)*
 
 2. **Scholarship Database (`scholarship_db`)**:
    1. `database/scholarship_db/01_create_database.sql` *(run while connected to `postgres`, NOT inside a transaction)*
    2. `database/scholarship_db/02_create_tables.sql` *(run while connected to `scholarship_db`)*
-   3. `database/scholarship_db/03_seed_data.sql` *(run while connected to `scholarship_db`)*
+   3. `data/scholarship_db_mock.sql` *(optional mock data; run while connected to `scholarship_db`)*
 
 ---
 
@@ -86,9 +86,9 @@ psql -U postgres -d postgres -f database/scholarship_db/01_create_database.sql
 psql -U postgres -d university_db -f database/university_db/02_create_tables.sql
 psql -U postgres -d scholarship_db -f database/scholarship_db/02_create_tables.sql
 
-# 3. Load fictional development seed data
-psql -U postgres -d university_db -f database/university_db/03_seed_data.sql
-psql -U postgres -d scholarship_db -f database/scholarship_db/03_seed_data.sql
+# 3. Load fictional mock data
+psql -U postgres -d university_db -f data/university_db_mock.sql
+psql -U postgres -d scholarship_db -f data/scholarship_db_mock.sql
 ```
 
 ---
@@ -96,6 +96,6 @@ psql -U postgres -d scholarship_db -f database/scholarship_db/03_seed_data.sql
 ## 7. Prerequisites & Assumptions
 
 - **PostgreSQL 13+** (recommended: **PostgreSQL 16** per the project tech stack). `gen_random_uuid()` is built into PostgreSQL 13+ core, so no external UUID extension is needed.
-- **No Plain-Text Passwords**: `03_seed_data.sql` uses clearly labeled placeholder strings for `password_hash`; the backend must hash real passwords using `bcrypt` before inserting or verifying credentials.
+- **No Plain-Text Passwords**: `data/scholarship_db_mock.sql` uses clearly labeled placeholder strings for `password_hash`; the backend must hash real passwords using `bcrypt` before inserting or verifying credentials.
 - **Document Storage**: `application_documents` stores metadata and secure filesystem paths only; actual files (PDFs/images) live on protected server storage outside PostgreSQL.
 - **Local Binding**: In deployment/Phase 1, PostgreSQL listens only on `127.0.0.1:5432` and is accessed exclusively by the backend service.
