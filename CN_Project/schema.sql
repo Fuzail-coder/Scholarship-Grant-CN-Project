@@ -57,7 +57,7 @@ CREATE TABLE university_students (
     dob               DATE          NOT NULL,
     gender            VARCHAR(10)   NOT NULL CHECK (gender IN ('Male', 'Female', 'Other')),
     university_email  VARCHAR(150)  NOT NULL UNIQUE,           -- e.g. bscs25001@gmail.com
-    phone_number      VARCHAR(20),
+    phone_number      TEXT,
     department        VARCHAR(100)  NOT NULL,
     degree_program    VARCHAR(100)  NOT NULL,
     current_semester  SMALLINT      CHECK (current_semester BETWEEN 1 AND 12),
@@ -107,7 +107,7 @@ CREATE TABLE scholarships (
     dob               DATE          NOT NULL,
     gender            VARCHAR(10)   NOT NULL CHECK (gender IN ('Male', 'Female', 'Other')),
     university_email  VARCHAR(150)  NOT NULL,
-    phone_number      VARCHAR(20),
+    phone_number      TEXT,
     department        VARCHAR(100)  NOT NULL,
     degree_program    VARCHAR(100)  NOT NULL,
     current_semester  SMALLINT      CHECK (current_semester BETWEEN 1 AND 12),
