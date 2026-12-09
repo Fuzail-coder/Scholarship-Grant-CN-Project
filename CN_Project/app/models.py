@@ -1,3 +1,4 @@
+# SQLAlchemy ORM models mapping to the PostgreSQL scholarship schema.
 from sqlalchemy import Column, Date, DateTime, ForeignKey, Numeric, SmallInteger, String, Text, text
 
 from app.database import Base
