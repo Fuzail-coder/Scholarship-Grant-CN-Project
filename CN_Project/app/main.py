@@ -1,3 +1,4 @@
+# FastAPI application routes, error handlers, and network inspection endpoints.
 from pathlib import Path
 from dotenv import load_dotenv
 

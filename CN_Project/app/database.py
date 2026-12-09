@@ -1,3 +1,4 @@
+# SQLAlchemy database engine, session setup, and health check helper.
 import os
 from pathlib import Path
 from dotenv import load_dotenv
