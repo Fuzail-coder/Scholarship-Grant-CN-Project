@@ -1,0 +1,28 @@
+# secrets
+.env
+*.env
+!.env.example
+cookies.txt
+*.cookie
+body.json
+
+# python
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# node / frontend
+node_modules/
+dist/
+
+# uploads and evidence
+uploads/
+evidence/
+
+# editors / os
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
