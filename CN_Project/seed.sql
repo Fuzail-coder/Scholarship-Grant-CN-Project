@@ -21,7 +21,11 @@ VALUES
     ('bsse25001', 'Fatima Noor',    'Abdul Noor',      '2006-06-30', 'Female', 'bsse25001@gmail.com', '0301-0000002', 'Software Engineering',    'BS Software Engineering',    3, 3.40, 2025),
     ('bsee24001', 'Ayesha Khan',    'Imran Khan',      '2005-09-25', 'Female', 'bsee24001@gmail.com', '0302-0000003', 'Electrical Engineering',  'BS Electrical Engineering',  5, 3.82, 2024),
     ('bsai24001', 'Hamza Siddiqui', 'Kamran Siddiqui', '2005-01-08', 'Male',   'bsai24001@gmail.com', '0303-0000004', 'Artificial Intelligence', 'BS Artificial Intelligence', 5, 2.95, 2024),
-    ('bsds23001', 'Usman Tariq',    'Tariq Mehmood',   '2004-11-17', 'Male',   'bsds23001@gmail.com', '0304-0000005', 'Data Science',            'BS Data Science',            7, 3.10, 2023);
+    ('bsds23001', 'Usman Tariq',    'Tariq Mehmood',   '2004-11-17', 'Male',   'bsds23001@gmail.com', '0304-0000005', 'Data Science',            'BS Data Science',            7, 3.10, 2023),
+    -- Phase 2: students with no portal account yet, so signup can be shown from the frontend
+    ('bscs25002', 'Zara Ahmed',     'Naveed Ahmed',    '2006-02-14', 'Female', 'bscs25002@gmail.com', '0305-0000006', 'Computer Science',        'BS Computer Science',        3, 3.55, 2025),
+    ('bsse24002', 'Bilal Hassan',   'Hassan Ali',      '2005-07-03', 'Male',   'bsse24002@gmail.com', '0306-0000007', 'Software Engineering',    'BS Software Engineering',    5, 2.80, 2024),
+    ('bsai25002', 'Maryam Javed',   'Javed Iqbal',     '2006-12-21', 'Female', 'bsai25002@gmail.com', '0307-0000008', 'Artificial Intelligence', 'BS Artificial Intelligence', 3, 3.90, 2025);
 
 -- 2. Student logins (bcrypt hashes of 'Test@1234')
 INSERT INTO student_login (student_email, roll_no, password_hash, created_at)
@@ -30,7 +34,11 @@ VALUES
     ('bsse25001@gmail.com', 'bsse25001', crypt('Test@1234', gen_salt('bf')), '2026-11-02 14:40:00'),
     ('bsee24001@gmail.com', 'bsee24001', crypt('Test@1234', gen_salt('bf')), '2026-11-03 09:05:00'),
     ('bsai24001@gmail.com', 'bsai24001', crypt('Test@1234', gen_salt('bf')), '2026-11-04 16:20:00'),
-    ('bsds23001@gmail.com', 'bsds23001', crypt('Test@1234', gen_salt('bf')), '2026-11-05 11:30:00');
+    ('bsds23001@gmail.com', 'bsds23001', crypt('Test@1234', gen_salt('bf')), '2026-11-05 11:30:00'),
+    -- Phase 2: accounts that have NOT applied yet, to test the apply form and uploads
+    ('bscs25002@gmail.com', 'bscs25002', crypt('Test@1234', gen_salt('bf')), '2026-12-01 10:00:00'),
+    ('bsse24002@gmail.com', 'bsse24002', crypt('Test@1234', gen_salt('bf')), '2026-12-01 10:05:00');
+    -- bsai25002 is left without an account so the signup page can be tested later
 
 -- 3. Admin logins (bcrypt hashes of 'Admin@1234')
 INSERT INTO admin_login (admin_email, password_hash)
