@@ -20,6 +20,7 @@ async function onLogout() {
 
       <nav class="nav">
         <template v-if="!auth.user">
+          <RouterLink to="/register">Sign up</RouterLink>
           <RouterLink to="/login" class="btn btn-small">Log in</RouterLink>
         </template>
         <template v-else>
