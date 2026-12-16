@@ -5,6 +5,7 @@ import HomeView from './views/HomeView.vue'
 import LoginView from './views/LoginView.vue'
 import RegisterView from './views/RegisterView.vue'
 import ChangePasswordView from './views/ChangePasswordView.vue'
+import AdminView from './views/AdminView.vue'
 import NotFoundView from './views/NotFoundView.vue'
 import ApplyView from './views/ApplyView.vue'
 import MyApplicationView from './views/MyApplicationView.vue'
@@ -17,6 +18,7 @@ const routes = [
   { path: '/login', component: LoginView, meta: { guestOnly: true } },
   { path: '/register', component: RegisterView, meta: { guestOnly: true } },
   { path: '/change-password', component: ChangePasswordView, meta: { requiresAuth: true } },
+  { path: '/admin', component: AdminView, meta: { requiresAuth: true, role: 'admin' } },
   { path: '/apply', component: ApplyView, meta: { requiresAuth: true, role: 'user' } },
   { path: '/my-application', component: MyApplicationView, meta: { requiresAuth: true, role: 'user' } },
   { path: '/:pathMatch(.*)*', component: NotFoundView },
