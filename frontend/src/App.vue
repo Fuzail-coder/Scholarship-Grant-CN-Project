@@ -20,18 +20,18 @@ async function onLogout() {
 
       <nav class="nav">
         <template v-if="!auth.user">
-          <RouterLink to="/register">Sign up</RouterLink>
+          <RouterLink to="/register" class="btn btn-small">Sign up</RouterLink>
           <RouterLink to="/login" class="btn btn-small">Log in</RouterLink>
         </template>
         <template v-else>
-          <RouterLink v-if="auth.user.role === 'user'" to="/my-application">My application</RouterLink>
-          <RouterLink v-if="auth.user.role === 'admin'" to="/admin">Dashboard</RouterLink>
-          <RouterLink to="/change-password">Change password</RouterLink>
+          <RouterLink v-if="auth.user.role === 'user'" to="/my-application" class="btn btn-small">My application</RouterLink>
+          <RouterLink v-if="auth.user.role === 'admin'" to="/admin" class="btn btn-small">Dashboard</RouterLink>
+          <RouterLink to="/change-password" class="btn btn-small">Change password</RouterLink>
           <span class="who" :title="auth.user.email">
             {{ auth.user.email }}
             <span class="role-tag">{{ auth.user.role === 'admin' ? 'Admin' : 'Student' }}</span>
           </span>
-          <button class="btn btn-small btn-ghost" @click="onLogout">Log out</button>
+          <button class="btn btn-small" @click="onLogout">Log out</button>
         </template>
       </nav>
     </div>
