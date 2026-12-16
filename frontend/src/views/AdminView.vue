@@ -1,6 +1,7 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import AlertBox from '../components/AlertBox.vue'
+import ApplicationsTable from '../components/ApplicationsTable.vue'
 import { api } from '../api'
 
 const summary = ref(null)
@@ -30,4 +31,6 @@ onMounted(async () => {
     <div class="stat card"><span class="stat-label">Approved</span><span class="stat-value big">{{ summary.applications_by_status.approved }}</span></div>
     <div class="stat card"><span class="stat-label">Rejected</span><span class="stat-value big">{{ summary.applications_by_status.rejected }}</span></div>
   </div>
+
+  <ApplicationsTable />
 </template>
