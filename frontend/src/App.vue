@@ -1,6 +1,7 @@
 <script setup>
 import { useRouter } from 'vue-router'
 import { auth, logout } from './auth'
+import ChatWidget from './components/ChatWidget.vue'
 
 const router = useRouter()
 
@@ -38,7 +39,9 @@ async function onLogout() {
     <RouterView />
   </main>
 
-  <footer class="footer">
+   <footer class="footer">
     <div class="container">GrantTrack scholarship portal · for enrolled students of this university only</div>
   </footer>
+
+  <ChatWidget />
 </template>

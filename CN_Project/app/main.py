@@ -16,7 +16,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app import auth, documents, university
+from app import auth, chatbot, documents, university
 from app.database import database_is_up, get_db
 from app.deps import require_admin, require_student
 from app.models import Application, Scholarship, StudentLogin
@@ -28,6 +28,13 @@ logger = logging.getLogger("uvicorn.error")
 app = FastAPI(title="GrantTrack API")
 app.include_router(auth.router, prefix="/api/v1")
 app.include_router(documents.router, prefix="/api/v1")
+app.include_router(chatbot.router, prefix="/api/v1")
+
+
+@app.on_event("startup")
+def warm_up_chatbot():
+    # Load the model now, so the first student does not wait for it.
+    chatbot.get_bot()
 
 
 # ---------- Input rules ----------

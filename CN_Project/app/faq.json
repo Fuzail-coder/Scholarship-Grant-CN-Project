@@ -1,0 +1,151 @@
+{
+  "_note": "Edit this file to change what the chatbot knows. Each entry has an answer and several ways a student might ask the question. More example questions = better matching. Restart the backend after editing.",
+  "fallback": "Sorry, I don't know the answer to that yet. Please contact the scholarship office, or try asking in a different way.",
+  "faqs": [
+    {
+      "id": "fee_refund",
+      "answer": "Yes. If you have already paid your university fee and your scholarship is approved, the fee you paid will be refunded to you.",
+      "questions": [
+        "If we paid uni fee and after getting refund can we get our money back",
+        "I already paid my fee, will I get a refund if I get the scholarship?",
+        "Can I get my fee back after the scholarship is approved?",
+        "Will the university return the fee I already submitted?",
+        "fee refund after scholarship",
+        "I paid the semester fee, do I get the money back?"
+      ]
+    },
+    {
+      "id": "process_duration",
+      "answer": "The whole process takes about two months from the day you submit your application.",
+      "questions": [
+        "How long it takes to complete the process",
+        "How much time does the scholarship process take?",
+        "When will I get the result of my application?",
+        "How many days until my application is decided?",
+        "How long do I have to wait after applying?",
+        "processing time"
+      ]
+    },
+    {
+      "id": "how_to_apply",
+      "answer": "Sign up with your university e-mail, log in, and open the Apply page. Your university data (name, CGPA, department and so on) is filled in automatically. You only add your address, pick merit based or need based, and then upload your documents.",
+      "questions": [
+        "How do I apply for the scholarship?",
+        "What are the steps to apply?",
+        "Where is the application form?",
+        "How can I submit an application?",
+        "How to apply"
+      ]
+    },
+    {
+      "id": "eligibility",
+      "answer": "You must be a currently enrolled student of this university and sign up with your official university e-mail. Merit based needs a minimum CGPA of 3.00 with no failed courses. Need based needs proof of family income and a recent bank statement.",
+      "questions": [
+        "Who can apply for the scholarship?",
+        "Am I eligible?",
+        "What is the eligibility criteria?",
+        "What CGPA do I need?",
+        "Can I apply if my CGPA is low?",
+        "requirements to apply"
+      ]
+    },
+    {
+      "id": "types",
+      "answer": "There are two types. Merit based is for students with a strong CGPA. Need based is for students who need financial support and can show their family income.",
+      "questions": [
+        "What types of scholarships are there?",
+        "What is the difference between merit based and need based?",
+        "Which scholarship should I choose?",
+        "merit or need based"
+      ]
+    },
+    {
+      "id": "documents_merit",
+      "answer": "For merit based you upload: CNIC or B-Form, university transcript, domicile, a passport-size photo and your intermediate result card.",
+      "questions": [
+        "What documents are needed for merit based scholarship?",
+        "Which files do I upload for merit scholarship?",
+        "documents required merit based"
+      ]
+    },
+    {
+      "id": "documents_need",
+      "answer": "For need based you upload: CNIC or B-Form, the financial assistance form, domicile, university transcript, a recent bank statement and a passport-size photo.",
+      "questions": [
+        "What documents are needed for need based scholarship?",
+        "Which files do I upload for need based scholarship?",
+        "documents required need based",
+        "Do I need a bank statement?"
+      ]
+    },
+    {
+      "id": "file_rules",
+      "answer": "Each file can be PDF, JPG or PNG and must be 5 MB or smaller.",
+      "questions": [
+        "What file format should documents be in?",
+        "What is the maximum file size?",
+        "Can I upload a PDF?",
+        "My file is too large to upload"
+      ]
+    },
+    {
+      "id": "deadline",
+      "answer": "The last date to apply is shown on the home page, with a countdown timer. Make sure you submit before it reaches zero.",
+      "questions": [
+        "What is the last date to apply?",
+        "When is the deadline?",
+        "Can I apply after the deadline?",
+        "How many days are left to apply?"
+      ]
+    },
+    {
+      "id": "status",
+      "answer": "Log in and open My application. Your status is one of: Pending (submitted, not checked yet), Under review, Approved or Rejected.",
+      "questions": [
+        "How can I check my application status?",
+        "Where can I see if my scholarship is approved?",
+        "What does under review mean?",
+        "Is my application accepted?",
+        "track my application"
+      ]
+    },
+    {
+      "id": "one_application",
+      "answer": "No. Each student can submit only one application, so choose your scholarship type carefully.",
+      "questions": [
+        "Can I apply for both merit and need based?",
+        "Can I submit more than one application?",
+        "Can I apply twice?"
+      ]
+    },
+    {
+      "id": "edit_data",
+      "answer": "Your university data (name, CGPA, department and so on) comes directly from university records and cannot be edited. If something is wrong, contact the university admin office to correct it.",
+      "questions": [
+        "My CGPA is wrong on the form, how can I change it?",
+        "Can I edit my application after submitting?",
+        "My name is spelled wrong in the form",
+        "How do I update my details?"
+      ]
+    },
+    {
+      "id": "password",
+      "answer": "After logging in, click Change password in the top bar. You need your current password to set a new one.",
+      "questions": [
+        "How do I change my password?",
+        "I want a new password",
+        "reset password"
+      ]
+    },
+    {
+      "id": "signup_email",
+      "answer": "Click Sign up and use your official university e-mail address (the one in university records). Personal e-mails like Gmail will not work.",
+      "questions": [
+        "Which email should I use to sign up?",
+        "Can I register with my Gmail?",
+        "How do I create an account?",
+        "sign up"
+      ]
+    }
+  ]
+}

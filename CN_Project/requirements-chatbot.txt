@@ -1,0 +1,5 @@
+# Extra packages for the FAQ chatbot (app/chatbot.py).
+# Install CPU-only PyTorch first, it is much smaller than the default GPU build:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+#   pip install -r requirements-chatbot.txt
+sentence-transformers>=5.0
