@@ -25,6 +25,7 @@ async function onLogout() {
         </template>
         <template v-else>
           <RouterLink v-if="auth.user.role === 'user'" to="/my-application">My application</RouterLink>
+          <RouterLink v-if="auth.user.role === 'admin'" to="/admin">Dashboard</RouterLink>
           <RouterLink to="/change-password">Change password</RouterLink>
           <span class="who" :title="auth.user.email">
             {{ auth.user.email }}
