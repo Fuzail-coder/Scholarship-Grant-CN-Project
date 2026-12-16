@@ -5,7 +5,8 @@ import AlertBox from '../components/AlertBox.vue'
 import ReadonlyRecord from '../components/ReadonlyRecord.vue'
 import DocumentUpload from '../components/DocumentUpload.vue'
 import { api } from '../api'
-import { APPLICATION_DEADLINE, TYPE_LABELS } from '../config'
+import { TYPE_LABELS } from '../config'
+import { portal, loadSettings } from '../settings'
 
 const router = useRouter()
 
@@ -20,10 +21,20 @@ const address = ref('')
 const scholarshipType = ref('')
 const created = ref(null)      // the saved scholarship record
 
-const closed = computed(() => new Date(APPLICATION_DEADLINE).getTime() <= Date.now())
+const closed = computed(() => portal.loaded && portal.deadline_passed)
+const familyIncome = ref('')
+const incomeOk = computed(() =>
+  scholarshipType.value !== 'need_based' ||
+  (familyIncome.value !== '' && Number.isInteger(Number(familyIncome.value)) && Number(familyIncome.value) >= 0),
+)
 const addressOk = computed(() => address.value.trim().length >= 5 && address.value.trim().length <= 300)
 
 onMounted(async () => {
+  try {
+    await loadSettings()   // is the deadline over?
+  } catch (err) {
+    error.value = err.message
+  }
   // A student may apply only once: if a record exists, show it instead.
   try {
     await api.get('/scholarships/me')
@@ -56,6 +67,7 @@ async function submit() {
       roll_no: university.value.roll_no,
       address: address.value.trim(),
       scholarship_type: scholarshipType.value,
+      family_income: scholarshipType.value === 'need_based' ? Number(familyIncome.value) : null,
     })
     step.value = 3
   } catch (err) {
@@ -88,7 +100,7 @@ function done() {
   <div v-if="loading" class="card muted">Loading…</div>
 
   <div v-else-if="closed && step < 3" class="card">
-    <AlertBox kind="info">The application deadline has passed. New applications are closed.</AlertBox>
+    <AlertBox kind="info">The application deadline has passed. New applications are closed and results have been announced.</AlertBox>
   </div>
 
   <template v-else>
@@ -128,9 +140,14 @@ function done() {
         </label>
       </fieldset>
 
+      <label v-if="scholarshipType === 'need_based'" class="mt">Monthly family income (PKR)
+        <input v-model="familyIncome" type="number" min="0" step="1" required placeholder="e.g. 35000" />
+        <span class="hint">Total monthly income of your household. Need based seats go to the lowest incomes; the bank statement you upload must match it.</span>
+      </label>
+
       <div class="actions">
         <button type="button" class="btn btn-ghost" @click="back">Back</button>
-        <button class="btn" :disabled="busy || !addressOk || !scholarshipType">
+        <button class="btn" :disabled="busy || !addressOk || !scholarshipType || !incomeOk">
           {{ busy ? 'Submitting…' : 'Submit application' }}
         </button>
       </div>

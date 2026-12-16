@@ -4,13 +4,21 @@ import AlertBox from './AlertBox.vue'
 import { api } from '../api'
 import { DOCUMENTS } from '../config'
 
-const props = defineProps({ scholarshipType: { type: String, required: true } })
+const props = defineProps({
+  scholarshipType: { type: String, required: true },
+  // Only these documents (e.g. the ones an admin discarded). Empty = all of them.
+  only: { type: Array, default: () => [] },
+})
 const emit = defineEmits(['uploaded'])
 
 const MAX_BYTES = 5 * 1024 * 1024
 const ACCEPT = '.pdf,.jpg,.jpeg,.png'
 
-const labels = computed(() => DOCUMENTS[props.scholarshipType])
+const labels = computed(() => {
+  const all = DOCUMENTS[props.scholarshipType]
+  if (!props.only.length) return all
+  return Object.fromEntries(Object.entries(all).filter(([field]) => props.only.includes(field)))
+})
 const files = reactive({})
 const fieldErrors = reactive({})
 const error = ref('')
@@ -55,7 +63,7 @@ async function submit() {
 
 <template>
   <form class="upload" @submit.prevent="submit">
-    <p class="muted">PDF, JPG or PNG, up to 5 MB each. All documents are required and are sent together.</p>
+    <p class="muted">PDF, JPG or PNG, up to 5 MB each. {{ only.length ? 'Upload the documents listed below again.' : 'All documents are required and are sent together.' }}</p>
     <AlertBox v-if="error">{{ error }}</AlertBox>
     <div v-for="(label, field) in labels" :key="field" class="upload-row">
       <div class="upload-label">

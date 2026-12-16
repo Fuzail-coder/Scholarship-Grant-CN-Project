@@ -19,7 +19,8 @@ async function submit() {
     // Go back to the page that asked for login (e.g. /apply), if it is an internal path.
     const next = route.query.next
     const safe = typeof next === 'string' && next.startsWith('/') && !next.startsWith('//')
-    router.push(safe && user.role === 'user' ? next : homeFor(user))
+    // The router sends the user to their own home if 'next' is not for their role.
+    router.push(safe ? next : homeFor(user))
   } catch (err) {
     error.value = err.message
   } finally {
@@ -32,6 +33,7 @@ async function submit() {
   <div class="auth-card card">
     <h1>Log in</h1>
     <p class="muted">Students and admins both log in here.</p>
+    <AlertBox v-if="route.query.registered" kind="success">Account created. You can log in now.</AlertBox>
     <AlertBox v-if="error">{{ error }}</AlertBox>
     <form @submit.prevent="submit" novalidate>
       <label>E-mail
@@ -44,5 +46,6 @@ async function submit() {
         {{ busy ? 'Logging in…' : 'Log in' }}
       </button>
     </form>
+    <p class="muted small center">No account yet? <RouterLink to="/register">Sign up</RouterLink></p>
   </div>
 </template>

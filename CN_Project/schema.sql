@@ -14,6 +14,8 @@ CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
 -- Drop old versions (children first) so this script can be re-run.
 -- WARNING: this deletes any data already in these tables.
+DROP TABLE IF EXISTS portal_settings         CASCADE;
+DROP TABLE IF EXISTS chatbot_faq             CASCADE;
 DROP TABLE IF EXISTS application             CASCADE;
 DROP TABLE IF EXISTS merit_based_scholarship CASCADE;
 DROP TABLE IF EXISTS need_based_scholarship  CASCADE;
@@ -115,7 +117,8 @@ CREATE TABLE scholarships (
     enrollment_year   SMALLINT      CHECK (enrollment_year BETWEEN 1990 AND 2100),
     address           TEXT          NOT NULL,
     scholarship_type  VARCHAR(20)   NOT NULL
-                                    CHECK (scholarship_type IN ('merit_based', 'need_based'))
+                                    CHECK (scholarship_type IN ('merit_based', 'need_based')),
+    family_income     INTEGER       CHECK (family_income >= 0)   -- monthly PKR, need based only
 );
 
 
@@ -128,7 +131,7 @@ CREATE TABLE application (
     scholarship_id  VARCHAR(15)  NOT NULL UNIQUE
                                  REFERENCES scholarships (scholarship_id) ON DELETE CASCADE,
     status          VARCHAR(20)  NOT NULL DEFAULT 'pending'
-                                 CHECK (status IN ('pending', 'under_review', 'approved', 'rejected')),
+                                 CHECK (status IN ('pending', 'under_review', 'approved', 'rejected', 'cancelled')),
     submitted_at    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -136,16 +139,18 @@ CREATE TABLE application (
 -- -------------------------------------------------------------
 -- 6. MERIT_BASED_SCHOLARSHIP  (documents for merit scholarships)
 --    ERD: a scholarship has zero or one merit record.
+--    Phase 2: a path is NULL when an admin discarded that file; the
+--    student then uploads only that document again.
 -- -------------------------------------------------------------
 CREATE TABLE merit_based_scholarship (
     merit_based_id                 VARCHAR(15)  PRIMARY KEY DEFAULT next_short_id('MER', 'merit_seq'),
     scholarship_id                 VARCHAR(15)  NOT NULL UNIQUE
                                                 REFERENCES scholarships (scholarship_id) ON DELETE CASCADE,
-    id_file_path                   TEXT  NOT NULL,
-    transcript_file_path           TEXT  NOT NULL,
-    domicile_image_file_path       TEXT  NOT NULL,
-    photo_file_path                TEXT  NOT NULL,
-    intermediate_result_file_path  TEXT  NOT NULL
+    id_file_path                   TEXT,
+    transcript_file_path           TEXT,
+    domicile_image_file_path       TEXT,
+    photo_file_path                TEXT,
+    intermediate_result_file_path  TEXT
 );
 
 
@@ -157,10 +162,41 @@ CREATE TABLE need_based_scholarship (
     need_based_id                   VARCHAR(15)  PRIMARY KEY DEFAULT next_short_id('NED', 'need_seq'),
     scholarship_id                  VARCHAR(15)  NOT NULL UNIQUE
                                                  REFERENCES scholarships (scholarship_id) ON DELETE CASCADE,
-    id_file_path                    TEXT  NOT NULL,
-    financial_assistance_file_path  TEXT  NOT NULL,
-    domicile_image_file_path        TEXT  NOT NULL,
-    transcript_file_path            TEXT  NOT NULL,
-    bank_statement_file_path        TEXT  NOT NULL,
-    photo_file_path                 TEXT  NOT NULL
+    id_file_path                    TEXT,
+    financial_assistance_file_path  TEXT,
+    domicile_image_file_path        TEXT,
+    transcript_file_path            TEXT,
+    bank_statement_file_path        TEXT,
+    photo_file_path                 TEXT
+);
+
+
+-- -------------------------------------------------------------
+-- 8. CHATBOT_FAQ  (Phase 2)
+--    Questions and answers that admins add from the dashboard.
+--    The chatbot uses them together with the built-in app/faq.json.
+--    questions: one example question per line.
+-- -------------------------------------------------------------
+CREATE TABLE chatbot_faq (
+    faq_id      SERIAL        PRIMARY KEY,
+    answer      TEXT          NOT NULL,
+    questions   TEXT          NOT NULL,
+    created_by  VARCHAR(150)  NOT NULL,
+    updated_at  TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+
+-- -------------------------------------------------------------
+-- 9. PORTAL_SETTINGS  (Phase 2, exactly one row, id = 1)
+--    Set by admins on the dashboard. When the deadline passes the
+--    backend ranks the requests (merit: CGPA, need: family income),
+--    approves the top merit_seats / need_seats and rejects the rest,
+--    then fills in results_published_at.
+-- -------------------------------------------------------------
+CREATE TABLE portal_settings (
+    id                    SMALLINT     PRIMARY KEY CHECK (id = 1),
+    application_deadline  TIMESTAMPTZ  NOT NULL,
+    merit_seats           INTEGER      NOT NULL CHECK (merit_seats >= 0),
+    need_seats            INTEGER      NOT NULL CHECK (need_seats >= 0),
+    results_published_at  TIMESTAMPTZ
 );

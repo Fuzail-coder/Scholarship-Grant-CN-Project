@@ -60,12 +60,17 @@ VALUES
     ('SCH-004', 'bsai24001', 'Hamza Siddiqui', 'Kamran Siddiqui', '2005-01-08', 'Male',   'bsai24001@gmail.com', '0303-0000004', 'Artificial Intelligence', 'BS Artificial Intelligence', 5, 2.95, 2024, 'House 88, Sector 11-C, New Karachi, Karachi',   'need_based'),
     ('SCH-005', 'bsds23001', 'Usman Tariq',    'Tariq Mehmood',   '2004-11-17', 'Male',   'bsds23001@gmail.com', '0304-0000005', 'Data Science',            'BS Data Science',            7, 3.10, 2023, 'Village Chak 45, Tehsil Jaranwala, Faisalabad', 'need_based');
 
--- 5. Applications (one per scholarship, different statuses for testing)
+-- Phase 2: monthly family income (PKR) for the need based applicants
+UPDATE scholarships SET family_income = 45000 WHERE scholarship_id = 'SCH-004';
+UPDATE scholarships SET family_income = 30000 WHERE scholarship_id = 'SCH-005';
+
+-- 5. Applications (one per scholarship). Before the deadline every request is
+--    'pending' (shown as Submitted); results are worked out at the deadline.
 INSERT INTO application (application_id, scholarship_id, status, submitted_at)
 VALUES
-    ('APP-001', 'SCH-001', 'under_review', '2026-11-10 12:00:00'),
-    ('APP-002', 'SCH-002', 'rejected',     '2026-11-11 15:30:00'),
-    ('APP-003', 'SCH-003', 'approved',     '2026-11-12 10:45:00'),
+    ('APP-001', 'SCH-001', 'pending',      '2026-11-10 12:00:00'),
+    ('APP-002', 'SCH-002', 'pending',      '2026-11-11 15:30:00'),
+    ('APP-003', 'SCH-003', 'pending',      '2026-11-12 10:45:00'),
     ('APP-004', 'SCH-004', 'pending',      '2026-11-13 09:20:00'),
     ('APP-005', 'SCH-005', 'pending',      '2026-11-14 17:10:00');
 
@@ -92,6 +97,10 @@ VALUES
     ('NED-002', 'SCH-005', 'uploads/bsds23001/id_card.pdf', 'uploads/bsds23001/financial_assistance_form.pdf',
      'uploads/bsds23001/domicile.jpg', 'uploads/bsds23001/transcript.pdf',
      'uploads/bsds23001/bank_statement.pdf', 'uploads/bsds23001/photo.jpg');
+
+-- 8. Portal settings: deadline (Pakistan time) and number of scholarships
+INSERT INTO portal_settings (id, application_deadline, merit_seats, need_seats)
+VALUES (1, '2027-01-31 23:59:59+05', 2, 1);
 
 -- Move the ID counters past the test rows, so the app's next
 -- inserts get SCH-006, APP-006, MER-004 and NED-003.

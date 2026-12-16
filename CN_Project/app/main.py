@@ -16,7 +16,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app import auth, chatbot, documents, university
+from app import admin, auth, chatbot, documents, results, university
 from app.database import database_is_up, get_db
 from app.deps import require_admin, require_student
 from app.models import Application, Scholarship, StudentLogin
@@ -29,6 +29,8 @@ app = FastAPI(title="GrantTrack API")
 app.include_router(auth.router, prefix="/api/v1")
 app.include_router(documents.router, prefix="/api/v1")
 app.include_router(chatbot.router, prefix="/api/v1")
+app.include_router(admin.router, prefix="/api/v1")
+app.include_router(results.router, prefix="/api/v1")
 
 
 @app.on_event("startup")
@@ -46,6 +48,8 @@ class ScholarshipCreate(BaseModel):
     roll_no: str = Field(pattern=r"^[a-z0-9]{6,20}$")
     address: str = Field(min_length=5, max_length=300)
     scholarship_type: Literal["merit_based", "need_based"]
+    # Monthly family income in PKR. Required for need based (used for ranking).
+    family_income: int | None = Field(default=None, ge=0, le=100_000_000)
 
 
 # ---------- Error handlers (every error uses the same JSON format) ----------
@@ -126,6 +130,7 @@ def my_record(scholarship: Scholarship, application: Application) -> dict:
         "enrollment_year": scholarship.enrollment_year,
         "address": scholarship.address,
         "scholarship_type": scholarship.scholarship_type,
+        "family_income": scholarship.family_income,
         "status": application.status,
         "submitted_at": application.submitted_at.isoformat(),
     }
@@ -199,6 +204,10 @@ def create_scholarship(
     user: dict = Depends(require_student),
     db: Session = Depends(get_db),
 ):
+    results.ensure_open(db, "Applying")
+    if payload.scholarship_type == "need_based" and payload.family_income is None:
+        raise HTTPException(status_code=400, detail="family_income: required for need based scholarships")
+
     login = db.get(StudentLogin, user["email"])
     if login is None:
         raise HTTPException(status_code=401, detail="Account no longer exists")
@@ -229,6 +238,7 @@ def create_scholarship(
         enrollment_year=student.enrollment_year,
         address=payload.address,
         scholarship_type=payload.scholarship_type,
+        family_income=payload.family_income if payload.scholarship_type == "need_based" else None,
     )
     db.add(scholarship)
     db.flush()  # the database now makes the SCH-xxx id
@@ -243,6 +253,7 @@ def create_scholarship(
 
 @app.get("/api/v1/scholarships/me")
 def get_my_scholarship(user: dict = Depends(require_student), db: Session = Depends(get_db)):
+    results.finalize_if_due(db)   # results appear the moment the deadline passes
     login = db.get(StudentLogin, user["email"])
     scholarship = (
         db.query(Scholarship).filter(Scholarship.roll_no == login.roll_no).first()

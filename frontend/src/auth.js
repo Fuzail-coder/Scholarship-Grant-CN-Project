@@ -32,9 +32,8 @@ export async function logout() {
   }
 }
 
-// Where to go after login. Students -> their application.
-// Admins -> home for now (the admin dashboard comes in another chunk, then '/admin').
+// Where to go after login. Students -> their application, admins -> the dashboard.
 export function homeFor(user) {
   if (!user) return '/login'
-  return user.role === 'user' ? '/my-application' : '/'
+  return user.role === 'admin' ? '/admin' : '/my-application'
 }

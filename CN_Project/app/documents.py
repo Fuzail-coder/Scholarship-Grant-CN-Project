@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.deps import require_student
-from app.models import MeritBasedScholarship, NeedBasedScholarship, Scholarship, StudentLogin
+from app.models import Application, MeritBasedScholarship, NeedBasedScholarship, Scholarship, StudentLogin
 from app.responses import ok
 
 router = APIRouter(prefix="/scholarships/me/documents", tags=["documents"])
@@ -67,23 +67,43 @@ def my_scholarship(db: Session, email: str) -> Scholarship:
     return scholarship
 
 
+def disk_path(stored: str) -> Path:
+    """Database path 'uploads/<roll_no>/<file>' -> the real file under UPLOAD_DIR."""
+    parts = Path(stored).parts
+    return UPLOAD_DIR / parts[-2] / parts[-1]
+
+
 def find_documents(db: Session, scholarship: Scholarship):
     table = table_for(scholarship.scholarship_type)
     return db.query(table).filter(table.scholarship_id == scholarship.scholarship_id).first()
 
 
 def documents_status(db: Session, scholarship: Scholarship) -> dict:
-    """Which documents are needed and which are already uploaded (no server paths)."""
+    """Which documents are needed, which are on file and which are missing (no server paths).
+
+    A path is NULL when an admin discarded that file: the student must upload it again.
+    """
+    fields = fields_for(scholarship.scholarship_type)
     row = find_documents(db, scholarship)
+    files = {
+        field: (Path(getattr(row, column)).name if row and getattr(row, column) else None)
+        for field, (column, _) in fields.items()
+    }
+    missing = [field for field, name in files.items() if name is None]
     return {
         "scholarship_type": scholarship.scholarship_type,
-        "required": list(fields_for(scholarship.scholarship_type).keys()),
-        "uploaded": row is not None,
-        "files": {
-            field: (Path(getattr(row, column)).name if row else None)
-            for field, (column, _) in fields_for(scholarship.scholarship_type).items()
-        },
+        "required": list(fields.keys()),
+        "uploaded": not missing,          # every document is on file
+        "missing": missing,
+        "files": files,
     }
+
+
+def application_status(db: Session, scholarship: Scholarship) -> str | None:
+    application = (
+        db.query(Application).filter(Application.scholarship_id == scholarship.scholarship_id).first()
+    )
+    return application.status if application else None
 
 
 @router.get("")
@@ -97,16 +117,28 @@ async def upload_my_documents(
     user: dict = Depends(require_student),
     db: Session = Depends(get_db),
 ):
+    from app.results import ensure_open   # here, to avoid a circular import
+    ensure_open(db, "Uploading")
+
     scholarship = my_scholarship(db, user["email"])
-    if find_documents(db, scholarship) is not None:
-        raise HTTPException(status_code=400, detail="Documents have already been uploaded")
+    if application_status(db, scholarship) == "cancelled":
+        raise HTTPException(status_code=400, detail="This application was cancelled")
 
     fields = fields_for(scholarship.scholarship_type)
+    row = find_documents(db, scholarship)
+    if row is None:
+        needed = list(fields)                     # first upload: every document
+    else:
+        # Later upload: only the documents an admin discarded.
+        needed = [f for f, (column, _) in fields.items() if not getattr(row, column)]
+        if not needed:
+            raise HTTPException(status_code=400, detail="Documents have already been uploaded")
+
     form = await request.form()
 
     # 1. Check every file before saving anything.
     checked = {}
-    for field in fields:
+    for field in needed:
         upload = form.get(field)
         if upload is None or isinstance(upload, str) or not upload.filename:
             raise HTTPException(status_code=400, detail=f"{field}: file is required")
@@ -127,12 +159,18 @@ async def upload_my_documents(
     columns = {}
     for field, (ext, content) in checked.items():
         column, file_stem = fields[field]
+        for old in folder.glob(f"{file_stem}.*"):   # a re-upload may change pdf -> jpg
+            old.unlink()
         path = folder / f"{file_stem}{ext}"
         path.write_bytes(content)
         columns[column] = f"uploads/{scholarship.roll_no}/{path.name}"
 
     # 3. Store only the paths in the type's document table.
-    table = table_for(scholarship.scholarship_type)
-    db.add(table(scholarship_id=scholarship.scholarship_id, **columns))
+    if row is None:
+        table = table_for(scholarship.scholarship_type)
+        db.add(table(scholarship_id=scholarship.scholarship_id, **columns))
+    else:
+        for column, value in columns.items():
+            setattr(row, column, value)
     db.commit()
     return ok(documents_status(db, scholarship))

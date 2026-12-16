@@ -1,7 +1,8 @@
 <script setup>
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 
 const props = defineProps({ deadline: { type: String, required: true } })
+const emit = defineEmits(['ended'])
 
 const now = ref(Date.now())
 let timer
@@ -24,6 +25,9 @@ const deadlineText = computed(() =>
   new Date(props.deadline).toLocaleString(undefined, { dateStyle: 'long', timeStyle: 'short' }),
 )
 defineExpose({ closed })
+
+// Tell the page when time runs out, so it can load the results.
+watch(closed, (now, before) => { if (now && !before) emit('ended') })
 </script>
 
 <template>

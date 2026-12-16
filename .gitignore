@@ -1,0 +1,22 @@
+# Secrets: never commit. Copy CN_Project/.env.example to CN_Project/.env instead.
+.env
+**/.env
+
+# Python
+venv/
+**/venv/
+__pycache__/
+*.pyc
+
+# Frontend
+node_modules/
+frontend/dist/
+
+# Data that only lives on the server / your PC
+CN_Project/uploads/
+CN_Project/models/
+
+# Test files from Phase 1
+cookies*.txt
+login*.json
+*.zip

@@ -21,10 +21,13 @@ async function onLogout() {
 
       <nav class="nav">
         <template v-if="!auth.user">
-          <RouterLink to="/login" class="btn btn-small">Log in</RouterLink>
+          <RouterLink to="/login">Log in</RouterLink>
+          <RouterLink to="/register" class="btn btn-small">Sign up</RouterLink>
         </template>
         <template v-else>
           <RouterLink v-if="auth.user.role === 'user'" to="/my-application">My application</RouterLink>
+          <RouterLink v-if="auth.user.role === 'admin'" to="/admin">Dashboard</RouterLink>
+          <RouterLink v-if="auth.user.role === 'admin'" to="/admin/faqs">Chatbot Q&amp;A</RouterLink>
           <span class="who" :title="auth.user.email">
             {{ auth.user.email }}
             <span class="role-tag">{{ auth.user.role === 'admin' ? 'Admin' : 'Student' }}</span>
@@ -39,7 +42,7 @@ async function onLogout() {
     <RouterView />
   </main>
 
-   <footer class="footer">
+  <footer class="footer">
     <div class="container">GrantTrack scholarship portal · for enrolled students of this university only</div>
   </footer>
 

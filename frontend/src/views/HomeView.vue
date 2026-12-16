@@ -1,12 +1,16 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import CountdownTimer from '../components/CountdownTimer.vue'
-import { APPLICATION_DEADLINE, ELIGIBILITY } from '../config'
+import { ELIGIBILITY } from '../config'
 import { auth } from '../auth'
+import { portal, loadSettings } from '../settings'
 
 const router = useRouter()
-const isOpen = computed(() => new Date(APPLICATION_DEADLINE).getTime() > Date.now())
+const isOpen = computed(() => portal.loaded && !portal.deadline_passed)
+
+// The deadline comes from the database (admins set it on the dashboard).
+onMounted(() => loadSettings().catch(() => {}))
 
 function applyNow() {
   if (!auth.user) router.push({ path: '/login', query: { next: '/apply' } })
@@ -28,11 +32,20 @@ function applyNow() {
           <RouterLink to="/login" class="btn btn-large btn-ghost">Log in</RouterLink>
         </template>
       </div>
+      <p v-if="!auth.user" class="muted small">
+        New here? <RouterLink to="/register">Sign up with your university e-mail</RouterLink>.
+      </p>
       <p v-if="auth.user?.role === 'admin'" class="muted small">
-        Admins cannot apply. The admin dashboard comes in a later chunk.
+        Admins cannot apply. Go to the <RouterLink to="/admin">admin dashboard</RouterLink>.
       </p>
     </div>
-    <CountdownTimer :deadline="APPLICATION_DEADLINE" />
+    <div>
+      <CountdownTimer v-if="portal.loaded" :deadline="portal.application_deadline" @ended="loadSettings" />
+      <p v-if="portal.loaded" class="seats">
+        <strong>{{ portal.merit_seats }}</strong> merit based and
+        <strong>{{ portal.need_seats }}</strong> need based scholarships available
+      </p>
+    </div>
   </section>
 
   <section class="grid-2">

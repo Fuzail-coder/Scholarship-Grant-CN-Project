@@ -16,6 +16,12 @@ wrong information about fees or deadlines (a generative model like GPT could).
 
 If the model or the sentence-transformers library is missing, the bot still works
 with a simple word-overlap matcher, so the rest of the API never breaks.
+
+Phase 2 admin dashboard: admins can add their own questions and answers. Those are
+stored in the chatbot_faq table and used together with faq.json. Every worker
+process checks a small "version" of the FAQs before answering and rebuilds its
+list when an admin changed something, so new answers work at once, no restart.
+The model itself is loaded only once per process and reused.
 """
 import json
 import logging
@@ -28,6 +34,8 @@ from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
 from app.responses import ok
+
+from app.database import SessionLocal
 
 logger = logging.getLogger("uvicorn.error")
 router = APIRouter(prefix="/chat", tags=["chatbot"])
@@ -56,34 +64,18 @@ class ChatQuestion(BaseModel):
 
 # ---------- Loading ----------
 class FaqBot:
-    def __init__(self):
-        data = json.loads(FAQ_FILE.read_text(encoding="utf-8"))
-        self.fallback = data["fallback"]
-        self.faqs = data["faqs"]
+    def __init__(self, fallback: str, faqs: list, model=None):
+        self.fallback = fallback
+        self.faqs = faqs
         # One row per example question, remembering which FAQ it belongs to.
         self.examples = [(i, q) for i, faq in enumerate(self.faqs) for q in faq["questions"]]
-        self.model = None
+        self.model = model
         self.vectors = None
         self.mode = "keyword"
-        self._load_model()
-
-    def _load_model(self):
-        try:
-            from sentence_transformers import SentenceTransformer
-        except ImportError:
-            logger.warning("chatbot: sentence-transformers not installed, using keyword matching")
-            return
-        source = str(MODEL_DIR) if MODEL_DIR.is_dir() else MODEL_NAME
-        try:
-            self.model = SentenceTransformer(source, device="cpu")
-            self.vectors = self.model.encode(
-                [q for _, q in self.examples], normalize_embeddings=True
-            )
+        if model is not None and self.examples:
+            self.vectors = model.encode([q for _, q in self.examples], normalize_embeddings=True)
             self.mode = "embedding"
-            logger.info("chatbot: loaded model from %s (%d example questions)", source, len(self.examples))
-        except Exception:
-            logger.exception("chatbot: could not load model %s, using keyword matching", source)
-            self.model = None
+
 
     # ---------- Scoring ----------
     def _scores_embedding(self, text: str) -> list:
@@ -149,17 +141,80 @@ def _words(text: str) -> set:
     return {w for w in re.findall(r"[a-z0-9]+", text.lower()) if w not in STOP_WORDS}
 
 
-# The model is loaded once per worker process, the first time it is needed.
+_model = None            # the Hugging Face model, loaded once per process
+_model_tried = False
+
+
+def _load_model():
+    global _model, _model_tried
+    if _model_tried:
+        return _model
+    _model_tried = True
+    try:
+        from sentence_transformers import SentenceTransformer
+    except ImportError:
+        logger.warning("chatbot: sentence-transformers not installed, using keyword matching")
+        return None
+    source = str(MODEL_DIR) if MODEL_DIR.is_dir() else MODEL_NAME
+    try:
+        _model = SentenceTransformer(source, device="cpu")
+        logger.info("chatbot: loaded model from %s", source)
+    except Exception:
+        logger.exception("chatbot: could not load model %s, using keyword matching", source)
+        _model = None
+    return _model
+
+
+# ---------- Where the FAQs come from ----------
+def read_builtin() -> dict:
+    """The FAQs that ship with the code (app/faq.json)."""
+    return json.loads(FAQ_FILE.read_text(encoding="utf-8"))
+
+
+def split_questions(text: str) -> list:
+    return [line.strip() for line in text.splitlines() if line.strip()]
+
+
+def read_admin_faqs() -> tuple:
+    """(version, faqs) for the questions admins added. Empty if the table is missing."""
+    from app.models import ChatbotFaq  # here, so a missing table never breaks the import
+
+    db = SessionLocal()
+    try:
+        rows = db.query(ChatbotFaq).order_by(ChatbotFaq.faq_id).all()
+    except Exception:
+        logger.warning("chatbot: chatbot_faq table not found, run phase2_admin_migration.sql")
+        db.rollback()
+        return ("no-table",), []
+    finally:
+        db.close()
+    faqs = [
+        {"id": f"admin-{r.faq_id}", "answer": r.answer, "questions": split_questions(r.questions)}
+        for r in rows
+    ]
+    version = tuple((r.faq_id, r.updated_at.isoformat()) for r in rows)
+    return version, faqs
+
+
+# The bot is rebuilt only when faq.json or the admins' FAQs changed.
 _bot = None
+_bot_version = None
 _lock = threading.Lock()
 
 
 def get_bot() -> FaqBot:
-    global _bot
-    if _bot is None:
+    global _bot, _bot_version
+    admin_version, admin_faqs = read_admin_faqs()
+    version = (FAQ_FILE.stat().st_mtime, admin_version)
+    if _bot is None or version != _bot_version:
         with _lock:
-            if _bot is None:
-                _bot = FaqBot()
+            if _bot is None or version != _bot_version:
+                data = read_builtin()
+                faqs = data["faqs"] + admin_faqs
+                _bot = FaqBot(data["fallback"], faqs, _load_model())
+                _bot_version = version
+                logger.info("chatbot: %d FAQs (%d added by admins), %d example questions, mode=%s",
+                            len(faqs), len(admin_faqs), len(_bot.examples), _bot.mode)
     return _bot
 
 
