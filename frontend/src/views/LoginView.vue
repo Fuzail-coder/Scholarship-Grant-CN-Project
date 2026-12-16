@@ -32,6 +32,7 @@ async function submit() {
   <div class="auth-card card">
     <h1>Log in</h1>
     <p class="muted">Students and admins both log in here.</p>
+    <AlertBox v-if="route.query.registered" kind="success">Account created. Now log in.</AlertBox>
     <AlertBox v-if="error">{{ error }}</AlertBox>
     <form @submit.prevent="submit" novalidate>
       <label>E-mail
@@ -44,5 +45,6 @@ async function submit() {
         {{ busy ? 'Logging in…' : 'Log in' }}
       </button>
     </form>
+    <p class="small center">New student? <RouterLink to="/register">Sign up</RouterLink></p>
   </div>
 </template>

@@ -39,6 +39,9 @@ async function request(method, path, body) {
       else if (response.status === 502 || response.status === 504) message = 'The backend server is not responding.'
       else message = `Request failed (HTTP ${response.status})`
     }
+    if (response.status === 401 && path !== '/auth/login' && path !== '/auth/me') {
+      window.location.assign('/login') // the login expired
+    }
     throw new ApiError(response.status, message)
   }
   return json.data

@@ -36,5 +36,5 @@ export async function logout() {
 // Admins -> home for now (the admin dashboard comes in another chunk, then '/admin').
 export function homeFor(user) {
   if (!user) return '/login'
-  return user.role === 'user' ? '/my-application' : '/'
+  return user.role === 'user' ? '/my-application' : '/admin'
 }
