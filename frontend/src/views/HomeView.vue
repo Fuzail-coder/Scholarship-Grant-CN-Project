@@ -30,7 +30,7 @@ function applyNow() {
         </template>
       </div>
       <p v-if="auth.user?.role === 'admin'" class="muted small">
-        Admins cannot apply. The admin dashboard comes in a later chunk.
+        Admins cannot apply. <RouterLink to="/admin">Open the dashboard</RouterLink>.
       </p>
     </div>
     <CountdownTimer :deadline="APPLICATION_DEADLINE" />
