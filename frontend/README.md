@@ -1,35 +1,46 @@
-# GrantTrack frontend (Phase 2, chunk 1)
+# GrantTrack frontend (Phase 2)
 
-Vue 3 + Vite + vue-router + plain fetch. This chunk has two pages:
+Vue 3, Vite, vue-router and plain fetch.
 
-- `/` home: eligibility criteria, countdown timer, Apply now
-- `/login` login for students and admins (uses the Phase 1 backend as it is)
+## Pages
 
-## Run on your laptop
+| URL | Who | What it does |
+|---|---|---|
+| / | Everyone | Eligibility, countdown, Apply now |
+| /register | Guests | Sign up with university e-mail |
+| /login | Guests | Log in |
+| /change-password | Logged in | Change password |
+| /apply | Students | Application form and documents |
+| /my-application | Students | Application status |
+| /admin | Admins | Counts and list of applications |
 
-1. Start the Phase 1 backend on 127.0.0.1:8000 (inside `CN_Project`):
-   `uvicorn app.main:app --host 127.0.0.1 --port 8000`
-2. Put this `frontend` folder next to `CN_Project`, then:
-   ```
-   cd frontend
-   npm install
-   npm run dev
-   ```
-3. Open http://localhost:5173. Vite forwards every `/api` request to the backend
-   (see `vite.config.js`), so the code only ever uses relative URLs like `/api/v1/auth/login`.
+## Run on a laptop
 
-Test logins from `seed.sql`: `bscs25001@gmail.com` / `Test@1234` (student),
-`ahmed@gmail.com` / `Admin@1234` (admin).
+1. Start PostgreSQL with CN_Project/schema.sql and seed.sql loaded.
+2. In CN_Project, start the backend:
 
-## Change the deadline and criteria
+       uvicorn app.main:app --host 127.0.0.1 --port 8000
 
-Edit `src/config.js`: `APPLICATION_DEADLINE` drives the countdown, `ELIGIBILITY` is the list on the home page.
+3. In frontend:
 
-## How login works
+       npm ci
+       npm run dev
 
-`POST /api/v1/auth/login` sets the JWT in an HttpOnly cookie. JavaScript cannot read that
-cookie, so the app calls `GET /api/v1/auth/me` to learn the current user and role.
+4. Open http://localhost:5173
 
-## Production build (for VM1)
+## How it connects
 
-`npm run build` makes the `dist` folder, which is later copied to `/var/www/app` on VM1.
+The code uses relative URLs (/api/v1/...). Vite forwards them to port 8000 in development. On the VMs, Nginx does the same, so no CORS setup is needed.
+
+The login token is in an HttpOnly cookie, which JavaScript cannot read. The app asks /api/v1/auth/me who is logged in. If the session expires, it opens the login page.
+
+## Build for VM1
+
+    npm run build
+
+Copy the dist folder to /var/www/app on VM1.
+
+## Test accounts
+
+Student: bscs25001@gmail.com / Test@1234
+Admin: ahmed@gmail.com / Admin@1234
