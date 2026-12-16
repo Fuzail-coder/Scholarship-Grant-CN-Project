@@ -26,6 +26,7 @@ function applyNow() {
         <button class="btn btn-large" :disabled="!isOpen || auth.user?.role === 'admin'" @click="applyNow">Apply now</button>
         <template v-if="!auth.user">
           <RouterLink to="/login" class="btn btn-large btn-ghost">Log in</RouterLink>
+          <RouterLink to="/register" class="btn btn-large btn-ghost">Sign up</RouterLink>
         </template>
       </div>
       <p v-if="auth.user?.role === 'admin'" class="muted small">
